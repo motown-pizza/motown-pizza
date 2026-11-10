@@ -44,7 +44,7 @@ export default function Main() {
     <LayoutSection
       id={'navbar-main'}
       bg={'var(--mantine-color-pri-6)'}
-      py={{ base: 'xs', md: 'sm' }}
+      // py={{ base: 'xs', md: 'sm' }}
     >
       <Flex justify="space-between" style={{ borderRadius: 'var(--mantine-radius-lg)' }}>
         <Group hiddenFrom="md">
@@ -53,15 +53,17 @@ export default function Main() {
 
         <Group visibleFrom="md">
           <AnchorNextLink href="/" underline="never" mr={'xl'}>
-            <ImageDefault
-              src={images.brand.logo.landscape.meta}
-              alt={APP_NAME.WEB}
-              height={{ base: 70 }}
-              width={{ base: 80 }}
-              fit="contain"
-              mode="grid"
-              style={{ transform: 'scale(1.3)' }}
-            />
+            <Box bg={'var(--mantine-color-body)'} py={'lg'} px={'xl'}>
+              <ImageDefault
+                src={images.brand.logo.landscape.meta}
+                alt={APP_NAME.WEB}
+                height={{ base: 70 }}
+                width={{ base: 80 }}
+                fit="contain"
+                mode="grid"
+                style={{ transform: 'scale(1.3)' }}
+              />
+            </Box>
           </AnchorNextLink>
 
           {links.map((li, i) => {
