@@ -300,18 +300,7 @@ export default function PopoverGeolocation({
                     ))}
                   </>
                 )}
-                <Group grow mt="md">
-                  <Button onClick={() => setOpened(false)} color="pri">
-                    Continue with {resolvedStore?.locationShort || 'Store'}
-                  </Button>
-                  <Button
-                    component="a"
-                    href={`tel:${resolvedStore?.phone ?? PHONES.PHONE1}`}
-                    variant="default"
-                  >
-                    Call branch
-                  </Button>
-                </Group>
+                
               </Stack>
           </Stack>
         </ScrollAreaAutosize>
@@ -330,3 +319,4 @@ export default function PopoverGeolocation({
     </>
   );
 }
+

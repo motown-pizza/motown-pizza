@@ -99,7 +99,7 @@ export default function Checkout() {
       </Title>
 
       <Grid mt={SECTION_SPACING}>
-        <GridCol span={{ base: 12, md: 5 }}>
+        <GridCol span={{ base: 12, md: 4.5 }}>
           <Stack>
             <Card bg={'transparent'} p={0} withBorder>
               <Box p={'md'} bg={'var(--mantine-color-dark-9)'}>
@@ -144,7 +144,7 @@ export default function Checkout() {
               </ScrollArea>
             </Card>
 
-            <Card
+{/*             <Card
               bg="var(--mantine-color-dark-9)"
               withBorder
               style={{ borderColor: 'var(--mantine-color-sec-6)', borderWidth: 2, position: 'relative' }}
@@ -202,7 +202,7 @@ export default function Checkout() {
                   Select
                 </Button>
               </Group>
-            </Card>
+            </Card> */}
 
             <Card bg={'transparent'} withBorder p={0}>
               <Box p={'md'} bg={'var(--mantine-color-dark-9)'}>
@@ -352,7 +352,7 @@ export default function Checkout() {
           </Stack>
         </GridCol>
 
-        <GridCol span={{ base: 12, md: 3 }}>
+        <GridCol span={{ base: 12, md: 3.5 }}>
           <Stack>
             <Card bg={'transparent'} withBorder p={0}>
               <Box p={'md'} bg={'var(--mantine-color-dark-9)'}>
@@ -505,5 +505,6 @@ export default function Checkout() {
     </LayoutSection>
   );
 }
+
 
 

@@ -1,26 +1,54 @@
 'use client';
 
 import React from 'react';
-import { LayoutSection } from '@repo/ui';
-import { LayoutIntroSection } from '@repo/ui';
+import { LayoutSection, LayoutIntroSection } from '@repo/ui';
 import StepperOrderTracker from '@web/ui/common/stepper/order-tracker';
 import {
   Avatar,
-  Box,
   Button,
   Card,
   Divider,
   Grid,
   GridCol,
   Group,
+  NumberFormatter,
   Stack,
   Text,
-  Title,
 } from '@mantine/core';
 import { SECTION_SPACING } from '@repo/constants';
 import { IconMapPin, IconPhone } from '@tabler/icons-react';
+import { useSearchParams } from 'next/navigation';
+import {
+  useStoreOrder,
+  useStoreOrderItem,
+  useStoreProduct,
+  useStoreProductVariant,
+} from '@repo/store';
 
 export default function Track() {
+  const searchParams = useSearchParams();
+  const trackingCode = searchParams.get('trackingCode') || undefined;
+
+  const { orders } = useStoreOrder();
+  const { orderItems } = useStoreOrderItem();
+  const { productVariants } = useStoreProductVariant();
+  const { products } = useStoreProduct();
+
+  const order = trackingCode
+    ? orders?.find((o) => o.trackingCode === trackingCode)
+    : undefined;
+
+  const orderItemsForOrder = order
+    ? (orderItems || []).filter((oi) => oi.orderId === order.id)
+    : [];
+
+  // priceAtSale is treated as per-unit; if it is a line total,
+  // remove the "* oi.quantity" here and in the item rows below.
+  const total = orderItemsForOrder.reduce(
+    (sum, oi) => sum + oi.priceAtSale * oi.quantity,
+    0,
+  );
+
   return (
     <LayoutSection id="page-checkout-review-content" padded>
       <LayoutIntroSection
@@ -32,7 +60,7 @@ export default function Track() {
 
       <Grid mt={SECTION_SPACING}>
         <GridCol span={{ base: 12, md: 7 }}>
-          <StepperOrderTracker />
+          <StepperOrderTracker activeStatus={order?.orderStatus} />
         </GridCol>
 
         <GridCol span={{ base: 12, md: 5 }}>
@@ -53,68 +81,75 @@ export default function Track() {
             </Card>
 
             <Card bg="var(--mantine-color-dark-8)" withBorder p="lg">
-              <Group justify="space-between">
-                <Group>
-                  <Avatar color="red" radius="xl">
-                    R
-                  </Avatar>
-                  <Stack gap={0}>
-                    <Text fw={600} c="white">
-                      Your rider
-                    </Text>
-                    <Text fz="xs" c="dimmed">
-                      Assigned once your pizza is boxed
-                    </Text>
+              {!trackingCode ? (
+                <Stack gap="xs">
+                  <Text fw={600} c="white">Enter your tracking code</Text>
+                  <Text fz="sm" c="dimmed">
+                    Open this page from your order confirmation to see live tracking.
+                  </Text>
+                </Stack>
+              ) : !order ? (
+                <Stack gap="xs">
+                  <Text fw={600} c="white">Order not found</Text>
+                  <Text fz="sm" c="dimmed">
+                    No order matches tracking code "{trackingCode}".
+                  </Text>
+                </Stack>
+              ) : (
+                <>
+                  <Group justify="space-between">
+                    <Group>
+                      <Avatar color="red" radius="xl">R</Avatar>
+                      <Stack gap={0}>
+                        <Text fw={600} c="white">Your rider</Text>
+                        <Text fz="xs" c="dimmed">
+                          Assigned once your pizza is boxed
+                        </Text>
+                      </Stack>
+                    </Group>
+                    <Button variant="default" leftSection={<IconPhone size={16} />}>
+                      Call
+                    </Button>
+                  </Group>
+
+                  <Divider my="md" />
+
+                  <Text fw={600} c="white" mb="sm">
+                    Order {order.trackingCode}
+                  </Text>
+
+                  <Stack gap="xs">
+                    {orderItemsForOrder.map((oi) => {
+                      const variant = productVariants?.find(
+                        (v) => v.id === oi.productVariantId,
+                      );
+                      const product = products?.find(
+                        (p) => p.id === variant?.productId,
+                      );
+                      const lineTotal = oi.priceAtSale * oi.quantity;
+                      return (
+                        <Group key={oi.id} justify="space-between">
+                          <Text fz="sm" c="dimmed">
+                            {product?.title || 'Item'} x{oi.quantity}
+                          </Text>
+                          <Text fz="sm" c="white">
+                            <NumberFormatter value={lineTotal} />
+                          </Text>
+                        </Group>
+                      );
+                    })}
                   </Stack>
-                </Group>
-                <Button variant="default" leftSection={<IconPhone size={16} />}>
-                  Call
-                </Button>
-              </Group>
 
-              <Divider my="md" />
+                  <Divider my="md" />
 
-              <Text fw={600} c="white" mb="sm">
-                Order MT-1042
-              </Text>
-
-              <Stack gap="xs">
-                <Group justify="space-between">
-                  <Text fz="sm" c="dimmed">
-                    Meaty MoTown, Large
-                  </Text>
-                  <Text fz="sm" c="white">
-                    1,200
-                  </Text>
-                </Group>
-                <Group justify="space-between">
-                  <Text fz="sm" c="dimmed">
-                    1 x Fries
-                  </Text>
-                  <Text fz="sm" c="white">
-                    200
-                  </Text>
-                </Group>
-                <Group justify="space-between">
-                  <Text fz="sm" c="dimmed">
-                    Delivery
-                  </Text>
-                  <Text fz="sm" c="white">
-                    150
-                  </Text>
-                </Group>
-              </Stack>
-
-              <Divider my="md" />
-
-              <Group justify="space-between">
-                <Text fw={600} c="white">
-                  Total paid
-                </Text>
-                <Text fw={600} c="white">
-                  Kshs. 1,550
-                </Text>
-              </Group>
+                  <Group justify="space-between">
+                    <Text fw={600} c="white">Total paid</Text>
+                    <Text fw={600} c="white">
+                      Kshs. <NumberFormatter value={total} />
+                    </Text>
+                  </Group>
+                </>
+              )}
             </Card>
           </Stack>
         </GridCol>

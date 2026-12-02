@@ -3,7 +3,12 @@ import { Metadata } from 'next';
 import { AnchorNextLink, ImageDefault, LayoutSection } from '@repo/ui';
 import TabsMenu from '@web/ui/common/tabs/menu';
 import AsideOrder from '@web/ui/layout/asides/order';
-import { menuHero } from '@web/data/menu-hero';
+
+const menuHero = {
+  headline: 'Hot, fresh pizza, made to order.',
+  subheadline: 'Pick your favourites from our 12-inch menu.',
+  promo: null,
+};
 import {
   Box,
   Button,
@@ -119,24 +124,6 @@ export default function SelectMenu() {
       </LayoutSection>
 
       <Divider />
-
-      {menuHero.infoStrip.length > 0 && (
-        <LayoutSection id="page-select-menu-conditions" padded={'xs'}>
-          <Group>
-            {conditions.map((ci, i) => (
-              <div key={i}>
-                <Group gap={'xs'} fz={'sm'}>
-                  <ThemeIcon size={ICON_WRAPPER_SIZE} color="dark" c={'sec'}>
-                    <ci.icon size={ICON_SIZE - 2} stroke={ICON_STROKE_WIDTH} />
-                  </ThemeIcon>
-
-                  {ci.content}
-                </Group>
-              </div>
-            ))}
-          </Group>
-        </LayoutSection>
-      )}
 
       <Divider />
 

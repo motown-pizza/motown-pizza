@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Center, Divider, Grid, GridCol, Group, Loader, Text, Title } from '@mantine/core';
 import CardMenuMain from '@web/ui/common/cards/menu/main';
 import { ProductDietarySubType, ProductDietaryType, ProductType } from '@repo/types';
-import { useStoreProduct } from '@repo/store';
+import { useStoreOrder, useStoreOrderItem, useStoreProduct, useStoreProductVariant } from '@repo/store';
 import { SECTION_SPACING } from '@repo/constants';
 import { sortArray } from '@repo/utils';
 import { Order } from '@repo/types';
@@ -14,6 +14,9 @@ export default function Pizzas({
   options?: { withAside?: boolean; filterBy?: ProductDietaryType };
 }) {
   const { products } = useStoreProduct();
+  const { orders } = useStoreOrder();
+  const { orderItems } = useStoreOrderItem();
+  const { productVariants } = useStoreProductVariant();
 
   const pizzas = sortArray(
     products?.filter((p) => {
@@ -32,6 +35,27 @@ export default function Pizzas({
     (i) => i.updatedAt,
     Order.DESCENDING,
   );
+
+  const popularPizzas = useMemo(() => {
+    if (!orders?.length || !orderItems?.length || !productVariants?.length) {
+      return pizzas.slice(0, 3);
+    }
+    const orderIds = new Set(orders.map((o) => o.id));
+    const variantToProduct = new Map<string, string>();
+    productVariants.forEach((pv) => {
+      if (pv.productId) variantToProduct.set(pv.id, pv.productId);
+    });
+    const counts = new Map<string, number>();
+    orderItems.forEach((oi) => {
+      if (!orderIds.has(oi.orderId)) return;
+      const productId = variantToProduct.get(oi.productVariantId);
+      if (!productId) return;
+      counts.set(productId, (counts.get(productId) || 0) + oi.quantity);
+    });
+    return [...pizzas]
+      .sort((a, b) => (counts.get(b.id) || 0) - (counts.get(a.id) || 0))
+      .slice(0, 3);
+  }, [pizzas, orders, orderItems, productVariants]);
 
   return products === undefined ? (
     <Center py={SECTION_SPACING} mih={400}>
@@ -65,7 +89,7 @@ export default function Pizzas({
             </Text>
           </Group>
           <Grid>
-            {pizzas.slice(0, 3).map((p, i) => (
+            {popularPizzas.map((p, i) => (
               <GridCol
                 key={`popular-${p.id || i}`}
                 span={{
@@ -83,9 +107,11 @@ export default function Pizzas({
         </Box>
       )}
 
-      <Title order={2} c="sec" fz="h2" mt="xl" mb="md">
-        All pizzas
-      </Title>
+      {!options?.filterBy && (
+        <Title order={2} c="sec" fz="h2" mt="xl" mb="md">
+          All pizzas
+        </Title>
+      )}
       <Grid>
         {pizzas.map((p, i) => (
           <GridCol
