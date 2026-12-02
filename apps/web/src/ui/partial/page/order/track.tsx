@@ -28,14 +28,16 @@ import {
 export default function Track() {
   const searchParams = useSearchParams();
   const trackingCode = searchParams.get('trackingCode') || undefined;
+  const orderId = searchParams.get('orderId') || undefined;
 
   const { orders } = useStoreOrder();
   const { orderItems } = useStoreOrderItem();
   const { productVariants } = useStoreProductVariant();
   const { products } = useStoreProduct();
 
-  const order = trackingCode
-    ? orders?.find((o) => o.trackingCode === trackingCode)
+  const orderLookup = orderId || trackingCode;
+  const order = orderLookup
+    ? orders?.find((o) => o.id === orderId || o.trackingCode === trackingCode)
     : undefined;
 
   const orderItemsForOrder = order
@@ -44,10 +46,13 @@ export default function Track() {
 
   // priceAtSale is treated as per-unit; if it is a line total,
   // remove the "* oi.quantity" here and in the item rows below.
-  const total = orderItemsForOrder.reduce(
-    (sum, oi) => sum + oi.priceAtSale * oi.quantity,
-    0,
-  );
+  const total = orderItemsForOrder.reduce((sum, oi) => {
+    const quantity =
+      typeof oi.quantity === 'number' && Number.isFinite(oi.quantity) && oi.quantity > 0
+        ? oi.quantity
+        : 1;
+    return sum + oi.priceAtSale * quantity;
+  }, 0);
 
   return (
     <LayoutSection id="page-checkout-review-content" padded>
@@ -81,7 +86,7 @@ export default function Track() {
             </Card>
 
             <Card bg="var(--mantine-color-dark-8)" withBorder p="lg">
-              {!trackingCode ? (
+              {!orderLookup ? (
                 <Stack gap="xs">
                   <Text fw={600} c="white">Enter your tracking code</Text>
                   <Text fz="sm" c="dimmed">
@@ -92,7 +97,8 @@ export default function Track() {
                 <Stack gap="xs">
                   <Text fw={600} c="white">Order not found</Text>
                   <Text fz="sm" c="dimmed">
-                    No order matches tracking code "{trackingCode}".
+                    No order matches {orderId ? 'order ID' : 'tracking code'} &quot;
+                    {orderLookup}&quot.
                   </Text>
                 </Stack>
               ) : (
@@ -126,11 +132,17 @@ export default function Track() {
                       const product = products?.find(
                         (p) => p.id === variant?.productId,
                       );
-                      const lineTotal = oi.priceAtSale * oi.quantity;
+                      const quantity =
+                        typeof oi.quantity === 'number' &&
+                        Number.isFinite(oi.quantity) &&
+                        oi.quantity > 0
+                          ? oi.quantity
+                          : 1;
+                      const lineTotal = oi.priceAtSale * quantity;
                       return (
                         <Group key={oi.id} justify="space-between">
                           <Text fz="sm" c="dimmed">
-                            {product?.title || 'Item'} x{oi.quantity}
+                            {product?.title || 'Item'} x{quantity}
                           </Text>
                           <Text fz="sm" c="white">
                             <NumberFormatter value={lineTotal} />

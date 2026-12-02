@@ -1,12 +1,11 @@
 import React, { useMemo } from 'react';
-import { Box, Center, Divider, Grid, GridCol, Group, Loader, Text, Title } from '@mantine/core';
+import { Box, Center, Grid, GridCol, Group, Loader, Text, Title } from '@mantine/core';
 import CardMenuMain from '@web/ui/common/cards/menu/main';
-import { ProductDietarySubType, ProductDietaryType, ProductType } from '@repo/types';
+import { ProductDietaryType, ProductType } from '@repo/types';
 import { useStoreOrder, useStoreOrderItem, useStoreProduct, useStoreProductVariant } from '@repo/store';
 import { SECTION_SPACING } from '@repo/constants';
 import { sortArray } from '@repo/utils';
 import { Order } from '@repo/types';
-import { capitalizeWords } from '@repo/utils';
 
 export default function Pizzas({
   options,
@@ -50,7 +49,11 @@ export default function Pizzas({
       if (!orderIds.has(oi.orderId)) return;
       const productId = variantToProduct.get(oi.productVariantId);
       if (!productId) return;
-      counts.set(productId, (counts.get(productId) || 0) + oi.quantity);
+      const quantity =
+        typeof oi.quantity === 'number' && Number.isFinite(oi.quantity) && oi.quantity > 0
+          ? oi.quantity
+          : 1;
+      counts.set(productId, (counts.get(productId) || 0) + quantity);
     });
     return [...pizzas]
       .sort((a, b) => (counts.get(b.id) || 0) - (counts.get(a.id) || 0))
