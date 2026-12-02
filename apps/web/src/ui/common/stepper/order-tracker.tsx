@@ -5,15 +5,19 @@ import { Badge, Box, Card, Flex, Stack, Text, ThemeIcon, Title } from '@mantine/
 import { IconCheck, IconFlame } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 
-const steps = [
-  { label: 'Order received', desc: 'We have your order and payment', time: '7:42 pm', status: 'done' },
-  { label: 'Being made', desc: 'Your pizza is being topped', time: '7:46 pm', status: 'done' },
-  { label: 'In the oven', desc: 'Baking now. Almost ready!', time: '7:54 pm', status: 'active' },
-  { label: 'On the way', desc: 'Your rider heads out as soon as it is boxed', time: 'Next', status: 'pending' },
-  { label: 'Delivered', desc: 'Enjoy your meal', time: '', status: 'pending' },
+const steps: { enumStatus: string; label: string; desc: string }[] = [
+  { enumStatus: 'FINALIZED', label: 'Order received', desc: 'We have your order and payment' },
+  { enumStatus: 'PREPARING', label: 'Being prepared', desc: 'Our kitchen is making your pizza' },
+  { enumStatus: 'READY', label: 'Ready', desc: 'Your pizza is ready for dispatch' },
+  { enumStatus: 'OUT_FOR_DELIVERY', label: 'On the way', desc: 'Your rider is heading to you' },
+  { enumStatus: 'COMPLETED', label: 'Delivered', desc: 'Enjoy your meal' },
 ];
 
-export default function OrderTracker() {
+export default function OrderTracker({ activeStatus }: { activeStatus?: string }) {
+  const activeIndex = activeStatus
+    ? steps.findIndex((s) => s.enumStatus === activeStatus)
+    : -1;
+
   return (
     <Card bg="var(--mantine-color-dark-8)" withBorder p="xl" radius="lg">
       <Flex justify="space-between" mb="xl">
@@ -27,8 +31,16 @@ export default function OrderTracker() {
       <Stack gap={0}>
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
-          const color = step.status === 'done' ? 'green' : step.status === 'active' ? 'red' : 'dark.4';
-          const Icon = step.status === 'done' ? IconCheck : step.status === 'active' ? IconFlame : null;
+          const status =
+            activeIndex === -1
+              ? 'pending'
+              : index < activeIndex
+              ? 'done'
+              : index === activeIndex
+              ? 'active'
+              : 'pending';
+          const color = status === 'done' ? 'green' : status === 'active' ? 'red' : 'dark.4';
+          const Icon = status === 'done' ? IconCheck : status === 'active' ? IconFlame : null;
 
           return (
             <Flex key={step.label} align="flex-start" wrap="nowrap">
@@ -37,13 +49,12 @@ export default function OrderTracker() {
                   {Icon ? <Icon size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} /> : null}
                 </ThemeIcon>
                 {!isLast && (
-                  <Box w={2} h={50} bg={step.status === 'done' ? 'green' : 'var(--mantine-color-dark-6)'} my={4} />
+                  <Box w={2} h={50} bg={status === 'done' ? 'green' : 'var(--mantine-color-dark-6)'} my={4} />
                 )}
               </Stack>
               <Stack gap={0} ml="md">
                 <Text fw={600} c="white">{step.label}</Text>
                 <Text fz="sm" c="dimmed">{step.desc}</Text>
-                <Text fz="xs" c="dimmed" mt={4}>{step.time}</Text>
               </Stack>
             </Flex>
           );
