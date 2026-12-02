@@ -4,13 +4,34 @@ import React from 'react';
 import { Badge, Box, Card, Flex, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { IconCheck, IconFlame } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
+import { OrderStatus } from '@repo/types';
 
 const steps: { enumStatus: string; label: string; desc: string }[] = [
-  { enumStatus: 'FINALIZED', label: 'Order received', desc: 'We have your order and payment' },
-  { enumStatus: 'PREPARING', label: 'Being prepared', desc: 'Our kitchen is making your pizza' },
-  { enumStatus: 'READY', label: 'Ready', desc: 'Your pizza is ready for dispatch' },
-  { enumStatus: 'OUT_FOR_DELIVERY', label: 'On the way', desc: 'Your rider is heading to you' },
-  { enumStatus: 'COMPLETED', label: 'Delivered', desc: 'Enjoy your meal' },
+  {
+    enumStatus: OrderStatus.FINALIZED,
+    label: 'Order received',
+    desc: 'We have your order and payment',
+  },
+  {
+    enumStatus: OrderStatus.PREPARING,
+    label: 'Being prepared',
+    desc: 'Our kitchen is making your pizza',
+  },
+  {
+    enumStatus: OrderStatus.READY,
+    label: 'Ready',
+    desc: 'Your pizza is ready for dispatch',
+  },
+  {
+    enumStatus: OrderStatus.OUT_FOR_DELIVERY,
+    label: 'On the way',
+    desc: 'Your rider is heading to you',
+  },
+  {
+    enumStatus: OrderStatus.COMPLETED,
+    label: 'Delivered',
+    desc: 'Enjoy your meal',
+  },
 ];
 
 export default function OrderTracker({ activeStatus }: { activeStatus?: string }) {

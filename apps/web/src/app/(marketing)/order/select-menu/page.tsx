@@ -2,7 +2,6 @@ import React from 'react';
 import { Metadata } from 'next';
 import { AnchorNextLink, ImageDefault, LayoutSection } from '@repo/ui';
 import TabsMenu from '@web/ui/common/tabs/menu';
-import AsideOrder from '@web/ui/layout/asides/order';
 
 const menuHero = {
   headline: 'Hot, fresh pizza, made to order.',
@@ -12,9 +11,7 @@ const menuHero = {
 import {
   Box,
   Button,
-  Center,
   Divider,
-  Flex,
   Grid,
   GridCol,
   Group,
@@ -22,18 +19,9 @@ import {
   Paper,
   Stack,
   Text,
-  ThemeIcon,
   Title,
 } from '@mantine/core';
-import { LayoutIntroSection } from '@repo/ui';
-import {
-  ICON_SIZE,
-  ICON_STROKE_WIDTH,
-  ICON_WRAPPER_SIZE,
-  images,
-  SECTION_SPACING,
-} from '@repo/constants';
-import { IconCash, IconMoped, IconPhone, IconStar } from '@tabler/icons-react';
+import { images, SECTION_SPACING } from '@repo/constants';
 
 export const metadata: Metadata = { title: 'Select Menu' };
 
@@ -137,38 +125,3 @@ export default function SelectMenu() {
     </div>
   );
 }
-
-const conditions = [
-  {
-    icon: IconMoped,
-    content: (
-      <Text inherit>
-        <strong>Delivery</strong> in 30 to 45 min
-      </Text>
-    ),
-  },
-  {
-    icon: IconCash,
-    content: (
-      <Text inherit>
-        <strong>Minimum order</strong> Kshs. 500
-      </Text>
-    ),
-  },
-  {
-    icon: IconPhone,
-    content: (
-      <Text inherit>
-        Pay with <strong>M-Pesa</strong> or cash
-      </Text>
-    ),
-  },
-  {
-    icon: IconStar,
-    content: (
-      <Text inherit>
-        Every 12th pizza is <strong>free</strong>
-      </Text>
-    ),
-  },
-];
