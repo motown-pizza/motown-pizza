@@ -54,7 +54,7 @@ export default function Cart({ children }: { children: React.ReactNode }) {
   };
 
   const { cartItems } = useStoreCartItem();
-  const { getSum } = useGetSum();
+  const { getSum, deliveryFee } = useGetSum();
 
   return (
     <>
@@ -106,20 +106,29 @@ export default function Cart({ children }: { children: React.ReactNode }) {
                   <div>
                     <Group justify="space-between" align="end">
                       <Title order={4} fz={'md'} c={'sec'}>
-                        Total:
+                        Subtotal:
                       </Title>
 
-                      <Text inherit fz={'sm'}>
+                      <Text inherit fz={'md'}>
                         Kshs.{' '}
-                        <Text component="span" inherit fz={'lg'} fw={500} c={'white'}>
+                        <Text component="span" inherit fz={'xl'} fw={500} c={'white'}>
                           <NumberFormatter value={getSum()} />
                         </Text>
                       </Text>
                     </Group>
 
-                    <Text fz={'sm'} c={'dark.1'} fw={500}>
-                      Inc. VAT & delivery
-                    </Text>
+                    <Group justify="space-between" align="end">
+                      <Text fz={'sm'} c={'dark.1'} fw={500}>
+                        Delivery Fee:
+                      </Text>
+
+                      <Text inherit fz={'sm'}>
+                        Kshs.{' '}
+                        <Text component="span" inherit fz={'lg'} fw={500} c={'white'}>
+                          <NumberFormatter value={deliveryFee} />
+                        </Text>
+                      </Text>
+                    </Group>
                   </div>
 
                   <Group justify="end">

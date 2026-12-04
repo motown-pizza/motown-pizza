@@ -109,7 +109,7 @@ export const useGetSum = () => {
       if (variant?.price) sum += variant.price * ci.quantity;
     });
 
-    return sum + deliveryFee;
+    return sum;
   };
 
   return { getSum, deliveryFee };

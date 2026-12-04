@@ -422,7 +422,7 @@ export default function Checkout() {
                   <Group justify="space-between" fw={'bold'} c={'white'}>
                     <Text inherit>Total:</Text>
                     <Text component="span" inherit ta={'end'}>
-                      Kshs. <NumberFormatter value={getSum()} />
+                      Kshs. <NumberFormatter value={getSum() + deliveryFee} />
                     </Text>
                   </Group>
                 </Stack>
@@ -478,7 +478,7 @@ export default function Checkout() {
                     // disabled={!isReadyForConfirmation}
                   >
                     <Text component="span" inherit>
-                      Pay Kshs. <NumberFormatter value={getSum()} /> (
+                      Pay Kshs. <NumberFormatter value={getSum() + deliveryFee} /> (
                       {orderDetails?.paymentMethod == OrderPaymentMethod.ONLINE ? 'M-Pesa' : 'Cash'}
                       )
                     </Text>

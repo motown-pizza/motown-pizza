@@ -39,7 +39,7 @@ export default function AffixCheckout() {
 
 function CardAffixMenu() {
   const { cartItems } = useStoreCartItem();
-  const { getSum } = useGetSum();
+  const { getSum, deliveryFee } = useGetSum();
   const { orderDetails } = useStoreOrderPlacement();
 
   return (
@@ -51,7 +51,7 @@ function CardAffixMenu() {
           </Text>
 
           <Text inherit fz={'lg'} fw={'bold'}>
-            Kshs. <NumberFormatter value={getSum()} />
+            Kshs. <NumberFormatter value={getSum() + deliveryFee} />
           </Text>
         </Stack>
 

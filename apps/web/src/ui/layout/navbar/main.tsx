@@ -55,7 +55,7 @@ export default function Main() {
           <AnchorNextLink href="/" underline="never" mr={'xl'}>
             <Box bg={'var(--mantine-color-body)'} py={'lg'} px={'xl'}>
               <ImageDefault
-                src={images.brand.logo.landscape.meta}
+                src={images.brand.logo.landscape.default}
                 alt={APP_NAME.WEB}
                 height={{ base: 70 }}
                 width={{ base: 80 }}

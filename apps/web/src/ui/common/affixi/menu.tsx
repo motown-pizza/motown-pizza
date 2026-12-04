@@ -73,6 +73,7 @@ function CardAffixMenu() {
 
   const { cartItems } = useStoreCartItem();
   const { getSum } = useGetSum();
+  const sum = getSum();
 
   return (
     <Card bg={'pri'} p={{ base: 8, xs: 'md' }} pl={{ base: 'sm', xs: 'md' }}>
@@ -83,7 +84,7 @@ function CardAffixMenu() {
           </Text>
 
           <Text inherit fz={'md'} fw={'bold'} lh={1.1}>
-            Kshs. <NumberFormatter value={getSum()} />
+            Kshs. <NumberFormatter value={sum} />
           </Text>
         </Stack>
 
@@ -98,7 +99,7 @@ function CardAffixMenu() {
 
         <Group w={'33%'} justify="center" ta={'center'} visibleFrom="xs">
           <Text inherit fz={'lg'} fw={'bold'}>
-            Kshs. <NumberFormatter value={getSum()} />
+            Kshs. <NumberFormatter value={sum} />
           </Text>
         </Group>
 
