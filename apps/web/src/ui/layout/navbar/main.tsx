@@ -41,11 +41,7 @@ export default function Main() {
   const [scroll, scrollTo] = useWindowScroll();
 
   return (
-    <LayoutSection
-      id={'navbar-main'}
-      bg={'var(--mantine-color-pri-6)'}
-      // py={{ base: 'xs', md: 'sm' }}
-    >
+    <LayoutSection id={'navbar-main'} bg={'var(--mantine-color-pri-6)'} py={{ base: 'xs', md: 0 }}>
       <Flex justify="space-between" style={{ borderRadius: 'var(--mantine-radius-lg)' }}>
         <Group hiddenFrom="md">
           <DrawerNav links={links} />
