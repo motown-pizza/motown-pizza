@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AccordionFaq, AnchorNextLink, LayoutSection, WrapperUnderlayBlur } from '@repo/ui';
 import {
   BackgroundImage,
@@ -53,7 +53,6 @@ export default function PartialLoyalty() {
       });
 
       setFilteredOrders(null);
-      setPizzaSize(null);
       return;
     }
 
@@ -71,7 +70,6 @@ export default function PartialLoyalty() {
       });
 
       setFilteredOrders(null);
-      setPizzaSize(null);
       return;
     }
 
@@ -86,7 +84,6 @@ export default function PartialLoyalty() {
     }
 
     setFilteredOrders(foundOrders);
-    setPizzaSize(null);
   };
 
   const currentOrderItems = orderItems?.filter((oi) =>
@@ -159,9 +156,16 @@ export default function PartialLoyalty() {
     };
   });
 
-  const [pizzaSize, setPizzaSize] = useState<(typeof pizzaSizes)[0] | null>(pizzaSizes[2]);
+  const [pizzaSize, setPizzaSize] = useState<(typeof pizzaSizes)[0] | null>(null);
 
   const desktop = useMediaQuery('(min-width: 62em)');
+
+  useEffect(() => {
+    if (!filteredOrders?.length) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPizzaSize(pizzaSizes[1]);
+  }, [filteredOrders]);
 
   return (
     <Box>
@@ -195,8 +199,14 @@ export default function PartialLoyalty() {
                     value={phoneNumber}
                     onChange={(event) => {
                       setPhoneNumber(event.currentTarget.value);
-                      setFilteredOrders(null);
-                      setPizzaSize(null);
+
+                      if (filteredOrders?.length) {
+                        setFilteredOrders(null);
+                      }
+
+                      if (pizzaSize) {
+                        setPizzaSize(null);
+                      }
                     }}
                     styles={{
                       section: {
@@ -242,7 +252,7 @@ export default function PartialLoyalty() {
           <ScrollArea w={'100%'} scrollbars={'x'} pb={'xs'}>
             <Group wrap="nowrap" grow>
               {pizzaSizes.map((ps) => {
-                const active = ps.title == pizzaSize?.title;
+                const active = filteredOrders?.length && ps.title == pizzaSize?.title;
 
                 return (
                   <Card
@@ -416,11 +426,7 @@ function CardLoyalty({
                   <Title order={2} fz={'xl'} c={'white'}>
                     {capitalizeWords(pizzaSize?.title || '')} Pizza Points
                   </Title>
-                  <Text
-                    fz={'sm'}
-                    c={'dark.1'}
-                    display={!orders?.length || !pizzaSize ? 'none' : undefined}
-                  >
+                  <Text fz={'sm'} c={'dark.1'} opacity={!orders?.length || !pizzaSize ? 0 : 1}>
                     Slice points coupon for {phone}.
                   </Text>
                 </Box>
@@ -428,9 +434,9 @@ function CardLoyalty({
                 <div>
                   <Text fz={'xl'} c={'dark.1'} fw={'bold'}>
                     <Text component="span" inherit fz={'var(--mantine-h1-font-size)'} c={'sec'}>
-                      {!pizzaSize ? 0 : pizzaSize.timesPurchased ?? 0}
+                      {!pizzaSize ? 0 : (pizzaSize.timesPurchased ?? 0)}
                     </Text>
-                    <Text component="span" inherit display={!pizzaSize ? 'none' : undefined}>
+                    <Text component="span" inherit>
                       /{THRESHOLD}
                     </Text>
                   </Text>
@@ -503,11 +509,7 @@ function CardLoyalty({
                   <IconStar size={ICON_SIZE - 2} stroke={ICON_STROKE_WIDTH} />
                 </Box>
 
-                <Text
-                  fz={'sm'}
-                  c={'dark.1'}
-                  display={!orders?.length || !pizzaSize ? 'none' : undefined}
-                >
+                <Text fz={'sm'} c={'dark.1'} opacity={!orders?.length || !pizzaSize ? 0 : 1}>
                   {Math.max(0, THRESHOLD - (pizzaSize?.timesPurchased ?? 0))} more{' '}
                   {capitalizeWords(pizzaSize?.title || '')} pizzas and the next is free.
                 </Text>
