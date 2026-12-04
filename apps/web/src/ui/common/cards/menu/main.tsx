@@ -1,30 +1,37 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { ProductGet } from '@repo/types';
+import { ProductDietaryType, ProductGet } from '@repo/types';
 import {
   ActionIcon,
+  Badge,
+  Box,
   Button,
   Card,
   CardSection,
-  Divider,
+  Flex,
   Group,
   NumberFormatter,
-  Select,
   Stack,
   Text,
   Title,
   Tooltip,
+  UnstyledButton,
 } from '@mantine/core';
 import { ImageDefault } from '@repo/ui';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { IconShoppingCart } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconChevronUp, IconPlus } from '@tabler/icons-react';
 import { usePathname } from 'next/navigation';
-import { useStoreProductVariant } from '@repo/store';
-import { useStoreCartItem } from '@repo/store';
-import { useCartItemActions } from '@repo/store';
+import {
+  useStoreProductVariant,
+  useStoreCartItem,
+  useCartItemActions,
+  useStoreRecipieItem,
+  useStoreIngredient,
+} from '@repo/store';
 import { sortArray } from '@repo/utils';
-import { Order } from '@repo/types';
-import { useStoreRecipieItem } from '@repo/store';
-import { useStoreIngredient } from '@repo/store';
+import { Order, Variant } from '@repo/types';
+import { useNotification } from '@repo/notifications';
 
 export default function Main({
   props,
@@ -39,6 +46,7 @@ export default function Main({
   const pathname = usePathname();
   const { cartItems } = useStoreCartItem();
   const { cartItemCreate, cartItemUpdate } = useCartItemActions();
+  const { showNotification } = useNotification();
 
   const { productVariants } = useStoreProductVariant();
   const { recipieItems } = useStoreRecipieItem();
@@ -63,7 +71,7 @@ export default function Main({
     };
 
     handleVariantId();
-  }, [productVariants, productVariants]);
+  }, [productVariants, productVariantsCurrent, variantId]);
 
   const inCart = cartItems?.find((ci) => ci.productVariantId == variantId);
 
@@ -76,48 +84,135 @@ export default function Main({
         productVariantId: variantId,
       });
     }
+    showNotification({
+      title: 'Added to cart',
+      desc: `${props.title} added to your cart`,
+      variant: Variant.SUCCESS,
+    });
   };
 
   // const external = props.image.includes('https');
   // const drink = props.image.includes('drink');
   const isOrder = pathname.includes('order');
 
+  const productVariantsArray = sortArray(
+    productVariantsCurrent,
+    (i) => i.price,
+    Order.ASCENDING,
+  ).map((pv) => ({
+    value: pv.id,
+    label: pv.title?.replace(props.title, '').trim(),
+    price: pv.price,
+  }));
+
   return (
     <Card radius={'lg'} h={'100%'} bg={'var(--mantine-color-dark-9)'} withBorder pt={0}>
       <Stack h={'100%'} justify="space-between">
         <div>
-          <CardSection bg={'var(--mantine-color-dark-8)'} py={'xl'}>
+          <CardSection
+            bg={options?.small ? undefined : 'var(--mantine-color-dark-8)'}
+            py={options?.small ? undefined : 'xl'}
+          >
             <ImageDefault
               src={props.image}
               alt={props.title}
-              height={{ base: 240, md: 280, xl: 240 }}
+              height={
+                options?.small ? { base: 100, md: 100, lg: 100 } : { base: 240, md: 280, lg: 240 }
+              }
               fit={'contain'}
             />
           </CardSection>
 
           <Stack mt={'md'}>
-            <Title order={3} fz={'lg'} fw={'bold'} c={'sec'}>
+            <Title
+              order={3}
+              fz={options?.small ? 'xs' : 'md'}
+              fw={'bold'}
+              c={options?.small ? 'white' : 'sec'}
+              mih={33.6}
+            >
               {props.title}
             </Title>
 
-            {props.description ? (
-              <Text fz={'md'} mih={75}>
-                {props.description}
-              </Text>
-            ) : (
-              content && (
-                <Text fz={'md'} mih={75}>
-                  {content}
-                </Text>
-              )
+            {!options?.small && (
+              <>
+                {props.description ? (
+                  <Text fz={'sm'} mih={90} c={'dark.1'}>
+                    {props.description}
+                  </Text>
+                ) : (
+                  content && (
+                    <Text fz={'sm'} mih={90} c={'dark.1'}>
+                      {content}
+                    </Text>
+                  )
+                )}
+              </>
             )}
           </Stack>
 
-          <Stack mt={'md'}>
+          {!options?.small && (
+            <Box mt={'md'} mih={53.5}>
+              {productVariantsCurrent && (
+                <Group wrap="nowrap" gap={'xs'} grow={true}>
+                  {productVariantsArray.map((vi) => {
+                    if (!vi.label) return null;
+                    const active = variantId == vi.value;
+
+                    return (
+                      <Card
+                        key={vi.value}
+                        p={5}
+                        withBorder
+                        className={
+                          `transition-all duration-200` +
+                          (active
+                            ? ` bg-[var(--mantine-color-pri-light)]/50!`
+                            : ` bg-[var(--mantine-color-dark-9)]!`)
+                        }
+                        style={{
+                          cursor: 'pointer',
+                          borderWidth: 2,
+                          borderColor: active
+                            ? 'var(--mantine-color-pri-6)'
+                            : 'var(--mantine-color-dark-6)',
+                        }}
+                        onClick={() => {
+                          setSelectedVariantId(vi.value as string);
+                          const variant = productVariantsCurrent.find((va) => va.id == vi.value);
+                          if (variant && variant.price) setPrice(variant.price);
+                        }}
+                      >
+                        <Stack align="center" justify="center" ta={'center'} gap={0} mih={40.3}>
+                          <Text fz={'xs'} fw={500}>
+                            {vi.label}
+                          </Text>
+                          {productVariantsArray.length > 1 && (
+                            <Text inherit fz={'sm'} fw={'bold'}>
+                              <NumberFormatter value={vi.price} />
+                              /-
+                            </Text>
+                          )}
+                        </Stack>
+                      </Card>
+                    );
+                  })}
+                </Group>
+              )}
+            </Box>
+          )}
+
+          <Stack mt={options?.small ? 'x' : 'md'}>
             <Group justify="space-between">
-              <Text>
+              <Text fz={options?.small ? 'xs' : 'sm'}>
                 Kshs.{' '}
-                <Text component="span" inherit fz={'xl'} fw={'bold'} c={'ter'}>
+                <Text
+                  component="span"
+                  inherit
+                  fz={options?.small ? 'sm' : 'xl'}
+                  fw={'bold'}
+                  c={options?.small ? 'dark.1' : 'white'}
+                >
                   <NumberFormatter value={price} />
                 </Text>
               </Text>
@@ -130,7 +225,7 @@ export default function Main({
                       {isOrder ? 'order' : 'cart'}
                     </Text>
                   ) : (
-                    `Add to ${isOrder ? 'order' : 'cart'}`
+                    `Add`
                   )
                 }
               >
@@ -138,20 +233,20 @@ export default function Main({
                   {!isOrder || options?.small ? (
                     <ActionIcon
                       size={ICON_WRAPPER_SIZE}
-                      variant={inCart ? 'light' : 'subtle'}
-                      color="ter"
+                      color={inCart ? 'ter' : 'pri'}
                       onClick={handleAddCart}
                     >
-                      <IconShoppingCart size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                      {inCart ? (
+                        <IconCheck size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                      ) : (
+                        <IconPlus size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                      )}
                     </ActionIcon>
                   ) : (
                     <Group>
                       <Button
                         fullWidth
-                        size="xs"
-                        variant={inCart ? 'filled' : 'light'}
-                        color={'ter'}
-                        c={inCart ? 'var(--mantine-color-body)' : undefined}
+                        size="sm"
                         onClick={handleAddCart}
                         rightSection={
                           <Text component="span" inherit>
@@ -166,7 +261,7 @@ export default function Main({
                           </Text>
                         }
                       >
-                        {inCart ? 'Added' : 'Add'} to order
+                        {'Add'}
                       </Button>
                     </Group>
                   )}
@@ -174,47 +269,6 @@ export default function Main({
               </Tooltip>
             </Group>
           </Stack>
-        </div>
-
-        <div>
-          {productVariantsCurrent && productVariantsCurrent.length > 1 && (
-            <>
-              <Divider
-                my={'xs'}
-                label={'Select variant'}
-                styles={{ label: { fontSize: 'var(--mantine-font-size-sm)' } }}
-              />
-
-              {
-                <Select
-                  w={'100%'}
-                  aria-label="Pick variant"
-                  placeholder="Pick variant"
-                  checkIconPosition="right"
-                  allowDeselect={false}
-                  data={sortArray(productVariantsCurrent, (i) => i.title, Order.ASCENDING).map(
-                    (pv) => ({
-                      value: pv.id,
-                      label: pv.title || pv.size,
-                    }),
-                  )}
-                  value={variantId}
-                  comboboxProps={{ width: 'fit-content', position: 'bottom-start' }}
-                  variant="default"
-                  // styles={{
-                  //   dropdown: {
-                  //     minWidth: 220,
-                  //   },
-                  // }}
-                  onChange={(v) => {
-                    setSelectedVariantId(v as string);
-                    const variant = productVariantsCurrent.find((va) => va.id == v);
-                    if (variant && variant.price) setPrice(variant.price);
-                  }}
-                />
-              }
-            </>
-          )}
         </div>
       </Stack>
     </Card>

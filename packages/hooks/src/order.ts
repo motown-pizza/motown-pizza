@@ -99,6 +99,8 @@ export const useGetSum = () => {
   const { cartItems } = useStoreCartItem();
   const { productVariants } = useStoreProductVariant();
 
+  const deliveryFee = 150;
+
   const getSum = () => {
     let sum = 0;
 
@@ -110,7 +112,7 @@ export const useGetSum = () => {
     return sum;
   };
 
-  return { getSum };
+  return { getSum, deliveryFee };
 };
 
 export const useGetSumOrderItems = (params: { orderId: string }) => {
@@ -152,7 +154,7 @@ export const useOrderStart = (params: { storeId: string; stores: any[] }) => {
     const newOrder = await orderCreate(orderObject, { stores: params.stores });
     setOrderDetails({ ...orderObject, ...newOrder } as OrderGet);
 
-    router.push('/order/select-menu?menuTab=pizzas');
+    router.push('/order/select-menu?menuTab=pizzas-beef#page-select-menu-content');
   };
 
   return {

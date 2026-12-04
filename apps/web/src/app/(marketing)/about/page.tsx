@@ -114,23 +114,13 @@ export default function About() {
             </Text>
 
             <Group justify="center">
-              <AnchorNextLink href="/order/select-store?orderType=delivery">
+              <AnchorNextLink href="/order/select-menu">
                 <Button
                   color="ter"
                   size="md"
                   leftSection={<IconMoped size={ICON_SIZE + 4} stroke={ICON_STROKE_WIDTH} />}
                 >
                   Order Online
-                </Button>
-              </AnchorNextLink>
-
-              <AnchorNextLink href="/order/select-store?orderType=collection">
-                <Button
-                  color="blue"
-                  size="md"
-                  leftSection={<IconPizza size={ICON_SIZE + 4} stroke={ICON_STROKE_WIDTH} />}
-                >
-                  View Our Stores
                 </Button>
               </AnchorNextLink>
             </Group>

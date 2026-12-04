@@ -45,6 +45,7 @@ export const useOrderActions = () => {
     const newOrder: OrderGet = {
       id: params.id || id,
       customerName: params.customerName || '',
+      customerAddress: params.customerAddress || '',
       customerPhone: params.customerPhone || '',
       etaEstimate: params.etaEstimate || '',
       fulfillmentType: params.fulfillmentType || OrderFulfilmentType.DELIVERY,
@@ -70,16 +71,16 @@ export const useOrderActions = () => {
 
     let orderToAdd: OrderGet = newOrder;
 
-    // if (newOrder.fulfillmentType == OrderFulfilmentType.DELIVERY) {
-    const trackingCode = await generateTrackingCode({
-      date: new Date(newOrder.createdAt),
-      deliveryType: newOrder.fulfillmentType,
-      hashInput: newOrder.id,
-      storeTitle: options.stores.find((s) => s.id == newOrder.storeId)?.title || 'GEN',
-    });
+    if (newOrder.fulfillmentType == OrderFulfilmentType.DELIVERY) {
+      const trackingCode = await generateTrackingCode({
+        date: new Date(newOrder.createdAt),
+        deliveryType: newOrder.fulfillmentType,
+        hashInput: newOrder.id,
+        storeTitle: options.stores.find((s) => s.id == newOrder.storeId)?.title || 'GEN',
+      });
 
-    orderToAdd = { ...newOrder, trackingCode: trackingCode };
-    // }
+      orderToAdd = { ...newOrder, trackingCode: trackingCode };
+    }
 
     addOrder(orderToAdd);
 
@@ -106,7 +107,7 @@ export const useOrderActions = () => {
       if (!draftOrders) {
         // error notification goes here
 
-        router.replace('/order/select-store');
+        router.replace('/order/select-menu');
         return { cartToOrderItems: [] };
       }
 
@@ -153,9 +154,9 @@ export const useOrderActions = () => {
         );
       }
 
-      // if (newOrder.fulfillmentType == OrderFulfilmentType.DELIVERY) {
-      orderDelivery = await deliveryCreate({ orderId: newOrder.id });
-      // }
+      if (newOrder.fulfillmentType == OrderFulfilmentType.DELIVERY) {
+        orderDelivery = await deliveryCreate({ orderId: newOrder.id });
+      }
 
       return { orderDelivery, cartToOrderItems };
     }

@@ -31,7 +31,7 @@ export default function Confirmed() {
     if (!orderID) {
       router.replace('/');
     }
-  }, []);
+  }, [orderID, router]);
 
   const order = orders?.find((o) => o.id === orderID) ?? null;
 
@@ -83,11 +83,13 @@ export default function Confirmed() {
               )}
 
               <Group justify="center">
-                {/* {order.trackingCode && (
-                  <AnchorNextLink href={`/order/track?trackingCode=${order.trackingCode}`}>
+                {order.trackingCode && (
+                  <AnchorNextLink
+                    href={`/order/track?orderId=${order.id}&trackingCode=${order.trackingCode}`}
+                  >
                     <Button>Track Order</Button>
                   </AnchorNextLink>
-                )} */}
+                )}
 
                 {session?.email && (
                   <AnchorNextLink href={`/account/orders`}>
