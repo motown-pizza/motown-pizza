@@ -2,10 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Popover,
   Text,
-  PopoverTarget,
-  PopoverDropdown,
   Button,
   Box,
   Group,
@@ -18,6 +15,7 @@ import {
   Divider,
   ScrollAreaAutosize,
   Card,
+  Modal,
 } from '@mantine/core';
 import { IconChevronDown, IconCurrentLocation, IconMapPin, IconPhone } from '@tabler/icons-react';
 import {
@@ -25,6 +23,7 @@ import {
   ICON_STROKE_WIDTH,
   ICON_WRAPPER_SIZE,
   LOCAL_STORAGE_NAME,
+  PHONES,
   SECTION_SPACING,
   StoreGet,
   stores,
@@ -104,7 +103,8 @@ export default function PopoverGeolocation({
     if (!location) return;
     if (!opened) return;
 
-    close();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpened(false);
   }, [loadingLocation]);
 
   const getButton = (
@@ -121,202 +121,199 @@ export default function PopoverGeolocation({
 
   return (
     <>
-      <Popover
+      <span onClick={() => setOpened(true)}>
+        {children ||
+          (options?.checkout ? (
+            <Card bg={'dark.9'} withBorder>
+              <Group justify="space-between">
+                <Group>
+                  <IconMapPin size={ICON_SIZE - 2} stroke={2} />
+
+                  <Stack gap={0}>
+                    <Title order={3} fz={'sm'} c={'white'}>
+                      {resolvedStore?.locationShort} Store
+                    </Title>
+                    <Text fz={'xs'} c={'dimmed'}>
+                      {resolvedStore?.phone}
+                    </Text>
+                  </Stack>
+                </Group>
+
+                <Group justify="end">
+                  <Button color="dark" c={'sec'}>
+                    Change Store
+                  </Button>
+                </Group>
+              </Group>
+            </Card>
+          ) : (
+            <Button
+              variant={options?.checkout ? undefined : 'transparent'}
+              className={options?.checkout ? undefined : 'bg-[var(--mantine-color-dark-light)]/30!'}
+              leftSection={<IconMapPin size={ICON_SIZE - 2} stroke={2} />}
+              rightSection={<IconChevronDown size={ICON_SIZE - 4} stroke={2} />}
+              loading={resolvedStore == null}
+              fullWidth={options?.checkout}
+            >
+              {resolvedStore?.locationShort}
+            </Button>
+          ))}
+      </span>
+
+      <Modal
         opened={opened}
-        onChange={setOpened}
-        closeOnClickOutside
-        width={400}
-        position="bottom"
-        withArrow
-        shadow="md"
+        onClose={() => setOpened(false)}
+        title={
+          <Title component={'span'} order={2} fz={'xl'}>
+            Choose your branch
+          </Title>
+        }
+        centered
+        size="lg"
+        radius="md"
       >
-        <PopoverTarget>
-          <span onClick={() => setOpened((o) => !o)}>
-            {children ||
-              (options?.checkout ? (
-                <Card bg={'dark.9'} withBorder>
-                  <Group justify="space-between">
-                    <Group>
-                      <IconMapPin size={ICON_SIZE - 2} stroke={2} />
-
-                      <Stack gap={0}>
-                        <Title order={3} fz={'sm'} c={'white'}>
-                          {resolvedStore?.locationShort} Store
-                        </Title>
-                        <Text fz={'xs'} c={'dimmed'}>
-                          {resolvedStore?.phone}
-                        </Text>
-                      </Stack>
+        <ScrollAreaAutosize mah={320}>
+          <Stack mih={240} p={'md'}>
+            <div>
+              <Box mih={26.6}>
+                {!location ? (
+                  loadingLocation ? (
+                    <Group justify="center">
+                      <Loader />
                     </Group>
+                  ) : error ? (
+                    <Stack align="center">
+                      <Text ta={'center'}>
+                        <Text component="span" inherit c={'red'} fw={500}>
+                          Error:
+                        </Text>{' '}
+                        Failed to get your location.
+                      </Text>
 
-                    <Group justify="end">
-                      <Button color="dark" c={'sec'}>
-                        Change Store
-                      </Button>
+                      {/* <Text>{error}</Text> */}
+
+                      {getButton}
+                    </Stack>
+                  ) : (
+                    <Group justify="center">
+                      <Text>Activate location service:</Text>
+                      {getButton}
                     </Group>
-                  </Group>
-                </Card>
-              ) : (
-                <Button
-                  variant={options?.checkout ? undefined : 'transparent'}
-                  className={
-                    options?.checkout ? undefined : 'bg-[var(--mantine-color-dark-light)]/30!'
-                  }
-                  leftSection={<IconMapPin size={ICON_SIZE - 2} stroke={2} />}
-                  rightSection={<IconChevronDown size={ICON_SIZE - 4} stroke={2} />}
-                  loading={resolvedStore == null}
-                  fullWidth={options?.checkout}
-                >
-                  {resolvedStore?.locationShort}
-                </Button>
-              ))}
-          </span>
-        </PopoverTarget>
-
-        <PopoverDropdown p={0}>
-          <ScrollAreaAutosize mah={320}>
-            <Stack mih={240} p={'md'}>
-              <div>
-                <Box mih={26.6}>
-                  {!location ? (
-                    loadingLocation ? (
-                      <Group justify="center">
-                        <Loader />
-                      </Group>
-                    ) : error ? (
-                      <Stack align="center">
-                        <Text ta={'center'}>
-                          <Text component="span" inherit c={'red'} fw={500}>
-                            Error:
-                          </Text>{' '}
-                          Failed to get your location.
-                        </Text>
-
-                        {/* <Text>{error}</Text> */}
-
-                        {getButton}
-                      </Stack>
-                    ) : (
-                      <Group justify="center">
-                        <Text>Activate location service:</Text>
-                        {getButton}
-                      </Group>
-                    )
-                  ) : (
-                    <Stack>
-                      <Group justify="center">
-                        <Title order={2} fz={'md'} fw={'normal'}>
-                          {/* <Text component="span" inherit c={'sec'} fw={500}>
-                          Your location:
-                        </Text>{' '} */}
-                          <Text component="br" hiddenFrom="xs" />
-                          {String(location.longitude).slice(0, 10)},{' '}
-                          {String(location.latitude).slice(0, 10)}
-                        </Title>
-
-                        <Tooltip label={'Location in use'}>
-                          <Group>
-                            <Indicator processing offset={2}>
-                              <ThemeIcon size={ICON_WRAPPER_SIZE} color="sec" variant="light">
-                                <IconCurrentLocation size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-                              </ThemeIcon>
-                            </Indicator>
-                          </Group>
-                        </Tooltip>
-                      </Group>
-                    </Stack>
-                  )}
-                </Box>
-              </div>
-
-              <Divider />
-
-              <Stack gap={'xs'}>
-                {!sortedStores.length ? (
-                  !!error ? (
-                    <>
-                      {stores.map((ssi, i) => (
-                        <div key={ssi.id}>
-                          <CardStore props={ssi} index={i + 1} />
-                        </div>
-                      ))}
-                    </>
-                  ) : (
-                    <Stack py={SECTION_SPACING}>
-                      <Text ta={'center'}>Use location to see the closest store.</Text>
-                    </Stack>
                   )
                 ) : (
+                  <Stack>
+                    <Group justify="center">
+                      <Title order={2} fz={'md'} fw={'normal'}>
+                        {/* <Text component="span" inherit c={'sec'} fw={500}>
+                          Your location:
+                        </Text>{' '} */}
+                        <Text component="br" hiddenFrom="xs" />
+                        {String(location.longitude).slice(0, 10)},{' '}
+                        {String(location.latitude).slice(0, 10)}
+                      </Title>
+
+                      <Tooltip label={'Location in use'}>
+                        <Group>
+                          <Indicator processing offset={2}>
+                            <ThemeIcon size={ICON_WRAPPER_SIZE} color="sec" variant="light">
+                              <IconCurrentLocation size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                            </ThemeIcon>
+                          </Indicator>
+                        </Group>
+                      </Tooltip>
+                    </Group>
+                  </Stack>
+                )}
+              </Box>
+            </div>
+
+            <Divider />
+
+            <Stack gap={'xs'}>
+              {!sortedStores.length ? (
+                !!error ? (
                   <>
-                    {!location && <Text ta={'center'}>Use location to see the closest store.</Text>}
-
-                    {!!location && (
-                      <Title order={3} fz={'md'} c={'sec'} ta={'center'}>
-                        Nearest Store
-                      </Title>
-                    )}
-
-                    <CardStore
-                      props={sortedStores[0]}
-                      index={1}
-                      setAction={
-                        resolvedStore?.id == sortedStores[0].id
-                          ? undefined
-                          : () => {
-                              setResolvedStore(sortedStores[0]);
-
-                              setTimeout(() => {
-                                revokeLocation();
-                              }, 200);
-
-                              setOpened(false);
-                            }
-                      }
-                    />
-
-                    {!!location && (
-                      <Title order={3} fz={'md'} c={'sec'} ta={'center'} mt={'md'}>
-                        Other Stores
-                      </Title>
-                    )}
-
-                    {sortedStores.slice(1).map((ssi, i) => (
+                    {stores.map((ssi, i) => (
                       <div key={ssi.id}>
-                        <CardStore
-                          props={ssi}
-                          index={i + 2}
-                          setAction={
-                            resolvedStore?.id == ssi.id
-                              ? undefined
-                              : () => {
-                                  setResolvedStore(ssi);
-
-                                  setTimeout(() => {
-                                    revokeLocation();
-                                  }, 200);
-
-                                  setOpened(false);
-                                }
-                          }
-                        />
+                        <CardStore props={ssi} index={i + 1} />
                       </div>
                     ))}
                   </>
-                )}
-              </Stack>
+                ) : (
+                  <Stack py={SECTION_SPACING}>
+                    <Text ta={'center'}>Use location to see the closest store.</Text>
+                  </Stack>
+                )
+              ) : (
+                <>
+                  {!location && <Text ta={'center'}>Use location to see the closest store.</Text>}
+
+                  {!!location && (
+                    <Title order={3} fz={'md'} c={'sec'} ta={'center'}>
+                      Nearest Store
+                    </Title>
+                  )}
+
+                  <CardStore
+                    props={sortedStores[0]}
+                    index={1}
+                    setAction={
+                      resolvedStore?.id == sortedStores[0].id
+                        ? undefined
+                        : () => {
+                            setResolvedStore(sortedStores[0]);
+
+                            setTimeout(() => {
+                              revokeLocation();
+                            }, 200);
+
+                            setOpened(false);
+                          }
+                    }
+                  />
+
+                  {!!location && (
+                    <Title order={3} fz={'md'} c={'sec'} ta={'center'} mt={'md'}>
+                      Other Stores
+                    </Title>
+                  )}
+
+                  {sortedStores.slice(1).map((ssi, i) => (
+                    <div key={ssi.id}>
+                      <CardStore
+                        props={ssi}
+                        index={i + 2}
+                        setAction={
+                          resolvedStore?.id == ssi.id
+                            ? undefined
+                            : () => {
+                                setResolvedStore(ssi);
+
+                                setTimeout(() => {
+                                  revokeLocation();
+                                }, 200);
+
+                                setOpened(false);
+                              }
+                        }
+                      />
+                    </div>
+                  ))}
+                </>
+              )}
             </Stack>
-          </ScrollAreaAutosize>
-        </PopoverDropdown>
-      </Popover>
+          </Stack>
+        </ScrollAreaAutosize>
+      </Modal>
 
       {!options?.checkout && (
         <Button
           component={'a'}
-          href={`tel:${resolvedStore?.phone}`}
+          href={`tel:${resolvedStore?.phone ?? PHONES.PHONE1}`}
           leftSection={<IconPhone size={ICON_SIZE - 2} stroke={2} />}
           variant="transparent"
         >
-          {resolvedStore?.phone}
+          {resolvedStore?.phone ?? PHONES.PHONE1}
         </Button>
       )}
     </>

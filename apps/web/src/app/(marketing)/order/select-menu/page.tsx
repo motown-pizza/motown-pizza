@@ -2,13 +2,11 @@ import React from 'react';
 import { Metadata } from 'next';
 import { AnchorNextLink, ImageDefault, LayoutSection } from '@repo/ui';
 import TabsMenu from '@web/ui/common/tabs/menu';
-import AsideOrder from '@web/ui/layout/asides/order';
+
 import {
   Box,
   Button,
-  Center,
   Divider,
-  Flex,
   Grid,
   GridCol,
   Group,
@@ -69,33 +67,35 @@ export default function SelectMenu() {
               h={{ base: 240, sm: 280, md: 320 }}
             >
               {/* Floating Badge - Responsive positioning and scaling */}
-              <Box
-                style={{
-                  position: 'absolute',
-                  // top: '1rem',
-                  // left: '1rem',
-                  transform: 'rotate(-15deg)',
-                  // zIndex: 2,
-                }}
-              >
-                <Paper radius={999} bg={'sec'} c={'black'} w={'fit-content'} shadow="md">
-                  <Stack
-                    justify="center"
-                    gap={0}
-                    w={{ base: 85, sm: 100 }}
-                    h={{ base: 85, sm: 100 }}
-                    ta={'center'}
-                  >
-                    <Text inherit fz={{ base: 'xs', sm: 'sm' }} fw={'bold'}>
-                      2 Mediums
-                    </Text>
-                    <Text inherit fz={{ base: 'lg', sm: 'xl' }} fw={900}>
-                      <NumberFormatter value={1800} />
-                      /-
-                    </Text>
-                  </Stack>
-                </Paper>
-              </Box>
+              {menuHero.promo && (
+                <Box
+                  style={{
+                    position: 'absolute',
+                    // top: '1rem',
+                    // left: '1rem',
+                    transform: 'rotate(-15deg)',
+                    // zIndex: 2,
+                  }}
+                >
+                  <Paper radius={999} bg={'sec'} c={'black'} w={'fit-content'} shadow="md">
+                    <Stack
+                      justify="center"
+                      gap={0}
+                      w={{ base: 85, sm: 100 }}
+                      h={{ base: 85, sm: 100 }}
+                      ta={'center'}
+                    >
+                      <Text inherit fz={{ base: 'xs', sm: 'sm' }} fw={'bold'}>
+                        2 Mediums
+                      </Text>
+                      <Text inherit fz={{ base: 'lg', sm: 'xl' }} fw={900}>
+                        <NumberFormatter value={1800} />
+                        /-
+                      </Text>
+                    </Stack>
+                  </Paper>
+                </Box>
+              )}
 
               {/* Hero Image - Responsive bottom offset and height */}
               <Box
@@ -148,6 +148,20 @@ export default function SelectMenu() {
     </div>
   );
 }
+
+type MenuHeroConfig = {
+  headline: string;
+  subheadline: string;
+  promo: null;
+  infoStrip: string[];
+};
+
+const menuHero: MenuHeroConfig = {
+  headline: 'Hot, fresh pizza, made to order.',
+  subheadline: 'Pick your favourites from our 12-inch menu.',
+  promo: null,
+  infoStrip: [],
+};
 
 const conditions = [
   {

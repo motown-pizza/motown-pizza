@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Box, Divider, Tabs, TabsList, TabsPanel, TabsTab } from '@mantine/core';
-import { getUrlParam, setUrlParam } from '@repo/utils';
-import { PARAM_NAME, SECTION_SPACING } from '@repo/constants';
+import { setUrlParam } from '@repo/utils';
+import { PARAM_NAME } from '@repo/constants';
 import PartialTabMenuPizzas from '@web/ui/partial/tabs/menu/pizzas';
 import PartialTabMenuSides from '@web/ui/partial/tabs/menu/sides';
 import PartialTabMenuDrinks from '@web/ui/partial/tabs/menu/drinks';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useWindowScroll } from '@mantine/hooks';
 import { LayoutSection } from '@repo/ui';
+import { ProductDietaryType } from '@repo/types';
 
 export default function Menu({
   options,
@@ -64,12 +64,19 @@ export default function Menu({
 
             {/* Pizza Sub-Tabs */}
             <TabsTab
+              value="pizzas"
+              style={{ border: '2px solid var(--mantine-color-sec-6)' }}
+              display={tab.includes('pizzas') ? undefined : 'none'}
+              ml={{ xs: 'auto' }}
+            >
+              All
+            </TabsTab>
+            <TabsTab
               value="pizzas-beef"
               style={{ border: '2px solid var(--mantine-color-sec-6)' }}
               display={tab.includes('pizzas') ? undefined : 'none'}
-              ml={{ xs: 'auto' }} // Pushes to the right only on larger screens
             >
-              Classic
+              Beef
             </TabsTab>
             <TabsTab
               value="pizzas-chicken"
@@ -116,37 +123,37 @@ export default function Menu({
 
       <TabsPanel value="pizzas-beef">
         <LayoutSection id="pizzas-beef">
-          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 
       <TabsPanel value="pizzas-chicken">
         <LayoutSection id="pizzas-chicken">
-          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 
       <TabsPanel value="pizzas-veggie">
         <LayoutSection id="pizzas-veggie">
-          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuPizzas options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 
       <TabsPanel value="sides">
         <LayoutSection id="sides">
-          <PartialTabMenuSides options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuSides options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 
       <TabsPanel value="sides-addons">
         <LayoutSection id="sides-addons">
-          <PartialTabMenuSides options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuSides options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 
       <TabsPanel value="sides-sauces">
         <LayoutSection id="sides-sauces">
-          <PartialTabMenuSides options={{ ...options, filterBy: tab as any }} />
+          <PartialTabMenuSides options={{ ...options, filterBy: tab as ProductDietaryType }} />
         </LayoutSection>
       </TabsPanel>
 

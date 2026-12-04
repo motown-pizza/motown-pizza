@@ -18,7 +18,6 @@ import {
   Progress,
   ScrollArea,
   SimpleGrid,
-  Skeleton,
   Stack,
   Text,
   TextInput,
@@ -30,9 +29,9 @@ import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from
 import ModalLoyaltyProgram from '@web/ui/common/modal/loyalty-program';
 import { faqLoyalty } from '@web/data/faq';
 import { useElementSize, useMediaQuery } from '@mantine/hooks';
-import { capitalizeWord, capitalizeWords, validators } from '@repo/utils';
+import { capitalizeWords, validators } from '@repo/utils';
 import { useStoreOrder, useStoreOrderItem, useStoreProductVariant } from '@repo/store';
-import { OrderGet, OrderStatus, Size, Variant } from '@repo/types';
+import { OrderGet, Size, Variant } from '@repo/types';
 import { useNotification } from '@repo/notifications';
 
 export default function PartialLoyalty() {
@@ -53,15 +52,14 @@ export default function PartialLoyalty() {
         desc: 'The number entered is not valid.',
       });
 
-      if (filteredOrders?.length) {
-        setFilteredOrders(null);
-      }
-
+      setFilteredOrders(null);
       return;
     }
 
     const foundOrders = (orders || []).filter(
-      (oi) => oi.customerPhone == phoneNumber.trim() && oi.status != 'DRAFT',
+      (oi) =>
+        oi.customerPhone?.replace(/\s/g, '') == phoneNumber.replace(/\s/g, '') &&
+        oi.status != 'DRAFT',
     );
 
     if (!foundOrders.length) {
@@ -71,10 +69,7 @@ export default function PartialLoyalty() {
         desc: `No orders have been placed with ${phoneNumber.trim()}.`,
       });
 
-      if (filteredOrders?.length) {
-        setFilteredOrders(null);
-      }
-
+      setFilteredOrders(null);
       return;
     }
 
@@ -89,7 +84,6 @@ export default function PartialLoyalty() {
     }
 
     setFilteredOrders(foundOrders);
-    setPizzaSize(null);
   };
 
   const currentOrderItems = orderItems?.filter((oi) =>
@@ -162,9 +156,16 @@ export default function PartialLoyalty() {
     };
   });
 
-  const [pizzaSize, setPizzaSize] = useState<(typeof pizzaSizes)[0] | null>(pizzaSizes[2]);
+  const [pizzaSize, setPizzaSize] = useState<(typeof pizzaSizes)[0] | null>(null);
 
   const desktop = useMediaQuery('(min-width: 62em)');
+
+  useEffect(() => {
+    if (!filteredOrders?.length) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPizzaSize(pizzaSizes[1]);
+  }, [filteredOrders]);
 
   return (
     <Box>
@@ -196,7 +197,17 @@ export default function PartialLoyalty() {
                     variant="default"
                     leftSection={<IconPhone size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
                     value={phoneNumber}
-                    onChange={(event) => setPhoneNumber(event.currentTarget.value)}
+                    onChange={(event) => {
+                      setPhoneNumber(event.currentTarget.value);
+
+                      if (filteredOrders?.length) {
+                        setFilteredOrders(null);
+                      }
+
+                      if (pizzaSize) {
+                        setPizzaSize(null);
+                      }
+                    }}
                     styles={{
                       section: {
                         color: 'var(--mantine-color-sec-6)',
@@ -241,7 +252,7 @@ export default function PartialLoyalty() {
           <ScrollArea w={'100%'} scrollbars={'x'} pb={'xs'}>
             <Group wrap="nowrap" grow>
               {pizzaSizes.map((ps) => {
-                const active = ps.title == pizzaSize?.title;
+                const active = filteredOrders?.length && ps.title == pizzaSize?.title;
 
                 return (
                   <Card
@@ -327,7 +338,7 @@ export default function PartialLoyalty() {
               </Title>
 
               <List listStyleType="none" spacing={'xs'}>
-                {goodToKnow.map((lii, i) => (
+                {goodToKnow.map((lii) => (
                   <ListItem key={lii}>
                     <Group wrap="nowrap" align="start" gap={'xs'}>
                       <ThemeIcon
@@ -389,7 +400,7 @@ function CardLoyalty({
   orders,
 }: {
   phone: string;
-  pizzaSize?: any;
+  pizzaSize?: { title: string; timesPurchased: number } | null;
   orders: OrderGet[] | null;
 }) {
   const desktop = useMediaQuery('(min-width: 62em)');
@@ -415,19 +426,17 @@ function CardLoyalty({
                   <Title order={2} fz={'xl'} c={'white'}>
                     {capitalizeWords(pizzaSize?.title || '')} Pizza Points
                   </Title>
-                  {
-                    <Text fz={'sm'} c={'dark.1'}>
-                      Slice points coupon for {!orders?.length ? '?' : phone}.
-                    </Text>
-                  }
+                  <Text fz={'sm'} c={'dark.1'} opacity={!orders?.length || !pizzaSize ? 0 : 1}>
+                    Slice points coupon for {phone}.
+                  </Text>
                 </Box>
 
                 <div>
                   <Text fz={'xl'} c={'dark.1'} fw={'bold'}>
                     <Text component="span" inherit fz={'var(--mantine-h1-font-size)'} c={'sec'}>
-                      {!orders ? '?' : !pizzaSize ? orders.length : pizzaSize.timesPurchased}
+                      {!pizzaSize ? 0 : (pizzaSize.timesPurchased ?? 0)}
                     </Text>
-                    <Text component="span" inherit display={!pizzaSize ? 'none' : undefined}>
+                    <Text component="span" inherit>
                       /{THRESHOLD}
                     </Text>
                   </Text>
@@ -500,9 +509,9 @@ function CardLoyalty({
                   <IconStar size={ICON_SIZE - 2} stroke={ICON_STROKE_WIDTH} />
                 </Box>
 
-                <Text fz={'sm'} c={'dark.1'}>
-                  {!orders || !pizzaSize ? '?' : THRESHOLD - pizzaSize.timesPurchased} more Medium
-                  pizzas and the next is free.
+                <Text fz={'sm'} c={'dark.1'} opacity={!orders?.length || !pizzaSize ? 0 : 1}>
+                  {Math.max(0, THRESHOLD - (pizzaSize?.timesPurchased ?? 0))} more{' '}
+                  {capitalizeWords(pizzaSize?.title || '')} pizzas and the next is free.
                 </Text>
               </Group>
             </Stack>

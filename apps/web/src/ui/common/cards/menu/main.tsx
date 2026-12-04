@@ -1,31 +1,37 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { ProductGet } from '@repo/types';
+import { ProductDietaryType, ProductGet } from '@repo/types';
 import {
   ActionIcon,
+  Badge,
   Box,
   Button,
   Card,
   CardSection,
-  Divider,
+  Flex,
   Group,
   NumberFormatter,
-  Select,
   Stack,
   Text,
   Title,
   Tooltip,
+  UnstyledButton,
 } from '@mantine/core';
 import { ImageDefault } from '@repo/ui';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { IconCheck, IconPlus, IconShoppingCart } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconChevronUp, IconPlus } from '@tabler/icons-react';
 import { usePathname } from 'next/navigation';
-import { useStoreProductVariant } from '@repo/store';
-import { useStoreCartItem } from '@repo/store';
-import { useCartItemActions } from '@repo/store';
-import { capitalizeWords, sortArray } from '@repo/utils';
-import { Order } from '@repo/types';
-import { useStoreRecipieItem } from '@repo/store';
-import { useStoreIngredient } from '@repo/store';
+import {
+  useStoreProductVariant,
+  useStoreCartItem,
+  useCartItemActions,
+  useStoreRecipieItem,
+  useStoreIngredient,
+} from '@repo/store';
+import { sortArray } from '@repo/utils';
+import { Order, Variant } from '@repo/types';
+import { useNotification } from '@repo/notifications';
 
 export default function Main({
   props,
@@ -40,6 +46,7 @@ export default function Main({
   const pathname = usePathname();
   const { cartItems } = useStoreCartItem();
   const { cartItemCreate, cartItemUpdate } = useCartItemActions();
+  const { showNotification } = useNotification();
 
   const { productVariants } = useStoreProductVariant();
   const { recipieItems } = useStoreRecipieItem();
@@ -64,7 +71,7 @@ export default function Main({
     };
 
     handleVariantId();
-  }, [productVariants, productVariants]);
+  }, [productVariants, productVariantsCurrent, variantId]);
 
   const inCart = cartItems?.find((ci) => ci.productVariantId == variantId);
 
@@ -77,6 +84,11 @@ export default function Main({
         productVariantId: variantId,
       });
     }
+    showNotification({
+      title: 'Added to cart',
+      desc: `${props.title} added to your cart`,
+      variant: Variant.SUCCESS,
+    });
   };
 
   // const external = props.image.includes('https');
@@ -171,15 +183,16 @@ export default function Main({
                           if (variant && variant.price) setPrice(variant.price);
                         }}
                       >
-                        <Stack align="center" ta={'center'} gap={0}>
+                        <Stack align="center" justify="center" ta={'center'} gap={0} mih={40.3}>
                           <Text fz={'xs'} fw={500}>
                             {vi.label}
                           </Text>
-
-                          <Text inherit fz={'sm'} fw={'bold'}>
-                            <NumberFormatter value={vi.price} />
-                            /-
-                          </Text>
+                          {productVariantsArray.length > 1 && (
+                            <Text inherit fz={'sm'} fw={'bold'}>
+                              <NumberFormatter value={vi.price} />
+                              /-
+                            </Text>
+                          )}
                         </Stack>
                       </Card>
                     );
@@ -220,7 +233,6 @@ export default function Main({
                   {!isOrder || options?.small ? (
                     <ActionIcon
                       size={ICON_WRAPPER_SIZE}
-                      // variant={inCart ? 'light' : 'subtle'}
                       color={inCart ? 'ter' : 'pri'}
                       onClick={handleAddCart}
                     >
