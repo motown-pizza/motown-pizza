@@ -3,11 +3,6 @@ import { Metadata } from 'next';
 import { AnchorNextLink, ImageDefault, LayoutSection } from '@repo/ui';
 import TabsMenu from '@web/ui/common/tabs/menu';
 
-const menuHero = {
-  headline: 'Hot, fresh pizza, made to order.',
-  subheadline: 'Pick your favourites from our 12-inch menu.',
-  promo: null,
-};
 import {
   Box,
   Button,
@@ -19,9 +14,18 @@ import {
   Paper,
   Stack,
   Text,
+  ThemeIcon,
   Title,
 } from '@mantine/core';
-import { images, SECTION_SPACING } from '@repo/constants';
+import { LayoutIntroSection } from '@repo/ui';
+import {
+  ICON_SIZE,
+  ICON_STROKE_WIDTH,
+  ICON_WRAPPER_SIZE,
+  images,
+  SECTION_SPACING,
+} from '@repo/constants';
+import { IconCash, IconMoped, IconPhone, IconStar } from '@tabler/icons-react';
 
 export const metadata: Metadata = { title: 'Select Menu' };
 
@@ -37,10 +41,13 @@ export default function SelectMenu() {
           <GridCol span={{ base: 12, md: 6.5 }}>
             <Stack maw={{ md: '80%' }} pb={SECTION_SPACING / 2}>
               <Title order={1} fz={{ md: '2.5rem', xl: '3rem' }} tt={'none'} c={'white'}>
-                {menuHero.headline}
+                Two Mediums. One Great Deal.
               </Title>
 
-              <Text>{menuHero.subheadline}</Text>
+              <Text>
+                Pick any 2 medium pizzas from the classic or chicken menu. Hot at your door in 30 to
+                45 minutes.
+              </Text>
 
               <Group gap={'xs'}>
                 <Button component="a" href="#page-select-menu-content">
@@ -113,6 +120,22 @@ export default function SelectMenu() {
 
       <Divider />
 
+      <LayoutSection id="page-select-menu-conditions" padded={'xs'}>
+        <Group>
+          {conditions.map((ci, i) => (
+            <div key={i}>
+              <Group gap={'xs'} fz={'sm'}>
+                <ThemeIcon size={ICON_WRAPPER_SIZE} color="dark" c={'sec'}>
+                  <ci.icon size={ICON_SIZE - 2} stroke={ICON_STROKE_WIDTH} />
+                </ThemeIcon>
+
+                {ci.content}
+              </Group>
+            </div>
+          ))}
+        </Group>
+      </LayoutSection>
+
       <Divider />
 
       <LayoutSection id="page-select-menu-content" containerized={false} mb={SECTION_SPACING}>
@@ -125,3 +148,52 @@ export default function SelectMenu() {
     </div>
   );
 }
+
+type MenuHeroConfig = {
+  headline: string;
+  subheadline: string;
+  promo: null;
+  infoStrip: string[];
+};
+
+const menuHero: MenuHeroConfig = {
+  headline: 'Hot, fresh pizza, made to order.',
+  subheadline: 'Pick your favourites from our 12-inch menu.',
+  promo: null,
+  infoStrip: [],
+};
+
+const conditions = [
+  {
+    icon: IconMoped,
+    content: (
+      <Text inherit>
+        <strong>Delivery</strong> in 30 to 45 min
+      </Text>
+    ),
+  },
+  {
+    icon: IconCash,
+    content: (
+      <Text inherit>
+        <strong>Minimum order</strong> Kshs. 500
+      </Text>
+    ),
+  },
+  {
+    icon: IconPhone,
+    content: (
+      <Text inherit>
+        Pay with <strong>M-Pesa</strong> or cash
+      </Text>
+    ),
+  },
+  {
+    icon: IconStar,
+    content: (
+      <Text inherit>
+        Every 12th pizza is <strong>free</strong>
+      </Text>
+    ),
+  },
+];

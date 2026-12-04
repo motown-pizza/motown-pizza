@@ -103,6 +103,7 @@ export default function PopoverGeolocation({
     if (!location) return;
     if (!opened) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpened(false);
   }, [loadingLocation]);
 
@@ -163,7 +164,7 @@ export default function PopoverGeolocation({
         opened={opened}
         onClose={() => setOpened(false)}
         title={
-          <Title order={2} fz="h3">
+          <Title component={'span'} order={2} fz={'xl'}>
             Choose your branch
           </Title>
         }
@@ -173,135 +174,134 @@ export default function PopoverGeolocation({
       >
         <ScrollAreaAutosize mah={320}>
           <Stack mih={240} p={'md'}>
-              <div>
-                <Box mih={26.6}>
-                  {!location ? (
-                    loadingLocation ? (
-                      <Group justify="center">
-                        <Loader />
-                      </Group>
-                    ) : error ? (
-                      <Stack align="center">
-                        <Text ta={'center'}>
-                          <Text component="span" inherit c={'red'} fw={500}>
-                            Error:
-                          </Text>{' '}
-                          Failed to get your location.
-                        </Text>
+            <div>
+              <Box mih={26.6}>
+                {!location ? (
+                  loadingLocation ? (
+                    <Group justify="center">
+                      <Loader />
+                    </Group>
+                  ) : error ? (
+                    <Stack align="center">
+                      <Text ta={'center'}>
+                        <Text component="span" inherit c={'red'} fw={500}>
+                          Error:
+                        </Text>{' '}
+                        Failed to get your location.
+                      </Text>
 
-                        {/* <Text>{error}</Text> */}
+                      {/* <Text>{error}</Text> */}
 
-                        {getButton}
-                      </Stack>
-                    ) : (
-                      <Group justify="center">
-                        <Text>Activate location service:</Text>
-                        {getButton}
-                      </Group>
-                    )
-                  ) : (
-                    <Stack>
-                      <Group justify="center">
-                        <Title order={2} fz={'md'} fw={'normal'}>
-                          {/* <Text component="span" inherit c={'sec'} fw={500}>
-                          Your location:
-                        </Text>{' '} */}
-                          <Text component="br" hiddenFrom="xs" />
-                          {String(location.longitude).slice(0, 10)},{' '}
-                          {String(location.latitude).slice(0, 10)}
-                        </Title>
-
-                        <Tooltip label={'Location in use'}>
-                          <Group>
-                            <Indicator processing offset={2}>
-                              <ThemeIcon size={ICON_WRAPPER_SIZE} color="sec" variant="light">
-                                <IconCurrentLocation size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-                              </ThemeIcon>
-                            </Indicator>
-                          </Group>
-                        </Tooltip>
-                      </Group>
+                      {getButton}
                     </Stack>
-                  )}
-                </Box>
-              </div>
-
-              <Divider />
-
-              <Stack gap={'xs'}>
-                {!sortedStores.length ? (
-                  !!error ? (
-                    <>
-                      {stores.map((ssi, i) => (
-                        <div key={ssi.id}>
-                          <CardStore props={ssi} index={i + 1} />
-                        </div>
-                      ))}
-                    </>
                   ) : (
-                    <Stack py={SECTION_SPACING}>
-                      <Text ta={'center'}>Use location to see the closest store.</Text>
-                    </Stack>
+                    <Group justify="center">
+                      <Text>Activate location service:</Text>
+                      {getButton}
+                    </Group>
                   )
                 ) : (
+                  <Stack>
+                    <Group justify="center">
+                      <Title order={2} fz={'md'} fw={'normal'}>
+                        {/* <Text component="span" inherit c={'sec'} fw={500}>
+                          Your location:
+                        </Text>{' '} */}
+                        <Text component="br" hiddenFrom="xs" />
+                        {String(location.longitude).slice(0, 10)},{' '}
+                        {String(location.latitude).slice(0, 10)}
+                      </Title>
+
+                      <Tooltip label={'Location in use'}>
+                        <Group>
+                          <Indicator processing offset={2}>
+                            <ThemeIcon size={ICON_WRAPPER_SIZE} color="sec" variant="light">
+                              <IconCurrentLocation size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                            </ThemeIcon>
+                          </Indicator>
+                        </Group>
+                      </Tooltip>
+                    </Group>
+                  </Stack>
+                )}
+              </Box>
+            </div>
+
+            <Divider />
+
+            <Stack gap={'xs'}>
+              {!sortedStores.length ? (
+                !!error ? (
                   <>
-                    {!location && <Text ta={'center'}>Use location to see the closest store.</Text>}
-
-                    {!!location && (
-                      <Title order={3} fz={'md'} c={'sec'} ta={'center'}>
-                        Nearest Store
-                      </Title>
-                    )}
-
-                    <CardStore
-                      props={sortedStores[0]}
-                      index={1}
-                      setAction={
-                        resolvedStore?.id == sortedStores[0].id
-                          ? undefined
-                          : () => {
-                              setResolvedStore(sortedStores[0]);
-
-                              setTimeout(() => {
-                                revokeLocation();
-                              }, 200);
-
-                              setOpened(false);
-                            }
-                      }
-                    />
-
-                    {!!location && (
-                      <Title order={3} fz={'md'} c={'sec'} ta={'center'} mt={'md'}>
-                        Other Stores
-                      </Title>
-                    )}
-
-                    {sortedStores.slice(1).map((ssi, i) => (
+                    {stores.map((ssi, i) => (
                       <div key={ssi.id}>
-                        <CardStore
-                          props={ssi}
-                          index={i + 2}
-                          setAction={
-                            resolvedStore?.id == ssi.id
-                              ? undefined
-                              : () => {
-                                  setResolvedStore(ssi);
-
-                                  setTimeout(() => {
-                                    revokeLocation();
-                                  }, 200);
-
-                                  setOpened(false);
-                                }
-                          }
-                        />
+                        <CardStore props={ssi} index={i + 1} />
                       </div>
                     ))}
                   </>
-                )}
-                
-              </Stack>
+                ) : (
+                  <Stack py={SECTION_SPACING}>
+                    <Text ta={'center'}>Use location to see the closest store.</Text>
+                  </Stack>
+                )
+              ) : (
+                <>
+                  {!location && <Text ta={'center'}>Use location to see the closest store.</Text>}
+
+                  {!!location && (
+                    <Title order={3} fz={'md'} c={'sec'} ta={'center'}>
+                      Nearest Store
+                    </Title>
+                  )}
+
+                  <CardStore
+                    props={sortedStores[0]}
+                    index={1}
+                    setAction={
+                      resolvedStore?.id == sortedStores[0].id
+                        ? undefined
+                        : () => {
+                            setResolvedStore(sortedStores[0]);
+
+                            setTimeout(() => {
+                              revokeLocation();
+                            }, 200);
+
+                            setOpened(false);
+                          }
+                    }
+                  />
+
+                  {!!location && (
+                    <Title order={3} fz={'md'} c={'sec'} ta={'center'} mt={'md'}>
+                      Other Stores
+                    </Title>
+                  )}
+
+                  {sortedStores.slice(1).map((ssi, i) => (
+                    <div key={ssi.id}>
+                      <CardStore
+                        props={ssi}
+                        index={i + 2}
+                        setAction={
+                          resolvedStore?.id == ssi.id
+                            ? undefined
+                            : () => {
+                                setResolvedStore(ssi);
+
+                                setTimeout(() => {
+                                  revokeLocation();
+                                }, 200);
+
+                                setOpened(false);
+                              }
+                        }
+                      />
+                    </div>
+                  ))}
+                </>
+              )}
+            </Stack>
           </Stack>
         </ScrollAreaAutosize>
       </Modal>
@@ -319,4 +319,3 @@ export default function PopoverGeolocation({
     </>
   );
 }
-

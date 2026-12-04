@@ -99,6 +99,8 @@ export const useGetSum = () => {
   const { cartItems } = useStoreCartItem();
   const { productVariants } = useStoreProductVariant();
 
+  const deliveryFee = 150;
+
   const getSum = () => {
     let sum = 0;
 
@@ -107,10 +109,10 @@ export const useGetSum = () => {
       if (variant?.price) sum += variant.price * ci.quantity;
     });
 
-    return sum;
+    return sum + deliveryFee;
   };
 
-  return { getSum };
+  return { getSum, deliveryFee };
 };
 
 export const useGetSumOrderItems = (params: { orderId: string }) => {

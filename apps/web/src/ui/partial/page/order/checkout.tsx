@@ -64,7 +64,6 @@ import PopoverGeolocation from '@web/ui/common/popover/geolocation';
 import IndicatorFulfilment from '@web/ui/indicators/fulfilment';
 import InputPayment from '@web/ui/inputs/payment';
 import { IconBottle, IconCheck, IconSoup, IconStar } from '@tabler/icons-react';
-import { mealDeal } from '@web/data/meal-deal';
 import CardMenuMain from '@web/ui/common/cards/menu/main';
 import { Router } from 'next/router';
 import { useRouter } from 'next/navigation';
@@ -75,7 +74,7 @@ export default function Checkout() {
   const { cartItems } = useStoreCartItem();
   const { productVariants } = useStoreProductVariant();
   const { products } = useStoreProduct();
-  const { getSum } = useGetSum();
+  const { getSum, deliveryFee } = useGetSum();
   const { showNotification } = useNotification();
 
   const storeId = getFromLocalStorage(LOCAL_STORAGE_NAME.STORE);
@@ -136,7 +135,7 @@ export default function Checkout() {
 
                       <CardMenuCart
                         props={ci}
-                        options={{ checkout: true }}
+                        // options={{ checkout: true }}
                       />
                     </Stack>
                   ))
@@ -144,7 +143,7 @@ export default function Checkout() {
               </ScrollArea>
             </Card>
 
-{/*             <Card
+            {/*             <Card
               bg="var(--mantine-color-dark-9)"
               withBorder
               style={{ borderColor: 'var(--mantine-color-sec-6)', borderWidth: 2, position: 'relative' }}
@@ -268,7 +267,7 @@ export default function Checkout() {
 
                 <PopoverGeolocation options={{ checkout: true }} />
 
-                <Box display={orderDetails?.fulfillmentType === 'COLLECTION' ? 'none' : 'block'}>
+                <Box display={orderDetails?.fulfillmentType == 'DELIVERY' ? undefined : 'none'}>
                   <Textarea
                     withAsterisk
                     label="Delivery address"
@@ -409,22 +408,24 @@ export default function Checkout() {
                 </div>
 
                 <Stack gap="xs" px={'md'}>
-  <Group justify="space-between" fz="sm">
-    <Text c="dimmed">Subtotal</Text>
-    <Text>Kshs. <NumberFormatter value={getSum()} /></Text>
-  </Group>
-  <Group justify="space-between" fz="sm">
-    <Text c="dimmed">Delivery Fee</Text>
-    <Text>Kshs. 150</Text>
-  </Group>
-  <Divider />
-  <Group justify="space-between" fw={'bold'} c={'white'}>
-    <Text inherit>Total:</Text>
-    <Text component="span" inherit ta={'end'}>
-      Kshs. <NumberFormatter value={getSum() + 150} />
-    </Text>
-  </Group>
-</Stack>
+                  <Group justify="space-between" fz="sm">
+                    <Text c="dimmed">Subtotal</Text>
+                    <Text>
+                      Kshs. <NumberFormatter value={getSum()} />
+                    </Text>
+                  </Group>
+                  <Group justify="space-between" fz="sm">
+                    <Text c="dimmed">Delivery Fee</Text>
+                    <Text>Kshs. {deliveryFee}</Text>
+                  </Group>
+                  <Divider />
+                  <Group justify="space-between" fw={'bold'} c={'white'}>
+                    <Text inherit>Total:</Text>
+                    <Text component="span" inherit ta={'end'}>
+                      Kshs. <NumberFormatter value={getSum()} />
+                    </Text>
+                  </Group>
+                </Stack>
 
                 <Group grow px={'md'}>
                   <Button
@@ -505,6 +506,3 @@ export default function Checkout() {
     </LayoutSection>
   );
 }
-
-
-

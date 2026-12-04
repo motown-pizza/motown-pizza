@@ -14,14 +14,11 @@ import {
 } from '@mantine/core';
 import { useGetSum } from '@repo/hooks';
 import { useStoreCartItem, useStoreOrderPlacement } from '@repo/store';
-import { IconShoppingCart } from '@tabler/icons-react';
-import { ICON_SIZE } from '@repo/constants';
-import { usePathname } from 'next/navigation';
 import { AnchorNextLink } from '@repo/ui';
 import { OrderPaymentMethod } from '@repo/types';
 
 export default function AffixCheckout() {
-  const pathname = usePathname();
+  // const pathname = usePathname();
   // const mounted = pathname.includes('/order/checkout');
 
   return (
